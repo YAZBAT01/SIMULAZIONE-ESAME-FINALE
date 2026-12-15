@@ -1,0 +1,100 @@
+<main class="login-page">
+  <section class="login-card">
+    <div class="brand">
+      <span>◆</span>
+      <div><b>academy</b><small>FORMAZIONE AZIENDALE</small></div>
+    </div>
+    <ng-container *ngIf="!sent(); else done">
+      <h1>Crea il tuo account</h1>
+      <p>
+        Registrati con la tua email aziendale: ti invieremo un link per
+        confermarla.
+      </p>
+      <form (ngSubmit)="submit()" novalidate>
+        <label
+          >Nome e cognome
+          <input [(ngModel)]="name" name="name" autocomplete="name" />
+          <small class="field-error" *ngIf="errors()['name']">{{
+            errors()["name"]
+          }}</small>
+        </label>
+        <label
+          >Email aziendale
+          <input
+            [(ngModel)]="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="nome&#64;azienda.it"
+          />
+          <small class="field-error" *ngIf="errors()['email']">{{
+            errors()["email"]
+          }}</small>
+        </label>
+        <label
+          >Reparto (facoltativo)
+          <input [(ngModel)]="department" name="department" />
+        </label>
+        <label
+          >Password
+          <input
+            [(ngModel)]="password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+          />
+          <small class="field-error" *ngIf="errors()['password']">{{
+            errors()["password"]
+          }}</small>
+        </label>
+        <label
+          >Conferma password
+          <input
+            [(ngModel)]="confirm"
+            name="confirm"
+            type="password"
+            autocomplete="new-password"
+          />
+          <small class="field-error" *ngIf="errors()['confirm']">{{
+            errors()["confirm"]
+          }}</small>
+        </label>
+        <div class="error" *ngIf="error()">{{ error() }}</div>
+        <div class="success" *ngIf="info()">{{ info() }}</div>
+        <button
+          type="button"
+          class="link resend"
+          *ngIf="canResend()"
+          [disabled]="loading()"
+          (click)="resend()"
+        >
+          Invia di nuovo l’email di conferma
+        </button>
+        <button class="primary" [disabled]="loading()">
+          {{ loading() ? "Registrazione in corso..." : "Registrati" }}
+        </button>
+      </form>
+      <p class="auth-switch">
+        Hai già un account? <a routerLink="/login">Accedi</a>
+      </p>
+    </ng-container>
+    <ng-template #done>
+      <h1>Controlla la tua email</h1>
+      <p>
+        Abbiamo inviato un link di conferma a <b>{{ email }}</b>. Aprilo per
+        attivare l’account: è valido per 24 ore.
+      </p>
+      <div class="success" *ngIf="info()">{{ info() }}</div>
+      <div class="error" *ngIf="error()">{{ error() }}</div>
+      <button
+        type="button"
+        class="link resend"
+        [disabled]="loading()"
+        (click)="resend()"
+      >
+        Non l’hai ricevuta? Invia di nuovo
+      </button>
+      <p class="auth-switch"><a routerLink="/login">Torna al login</a></p>
+    </ng-template>
+  </section>
+</main>

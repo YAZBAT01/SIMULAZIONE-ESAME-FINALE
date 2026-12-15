@@ -1,0 +1,51 @@
+<main class="login-page">
+  <section class="login-card">
+    <div class="brand">
+      <span>◆</span>
+      <div><b>academy</b><small>FORMAZIONE AZIENDALE</small></div>
+    </div>
+    <h1>Accedi alla tua Academy</h1>
+    <p>Gestisci e segui il tuo percorso di crescita.</p>
+    <form (ngSubmit)="submit()" novalidate>
+      <label
+        >Email aziendale
+        <input
+          [(ngModel)]="email"
+          name="email"
+          type="email"
+          placeholder="nome&#64;azienda.it"
+        />
+        <small class="field-error" *ngIf="emailError()">{{
+          emailError()
+        }}</small>
+      </label>
+      <label
+        >Password
+        <input [(ngModel)]="password" name="password" type="password" />
+        <small class="field-error" *ngIf="passwordError()">{{
+          passwordError()
+        }}</small>
+      </label>
+      <div class="error" *ngIf="error()">{{ error() }}</div>
+      <div class="success" *ngIf="info()">{{ info() }}</div>
+      <button
+        type="button"
+        class="link resend"
+        *ngIf="needsVerification()"
+        [disabled]="loading()"
+        (click)="resend()"
+      >
+        Invia di nuovo l’email di conferma
+      </button>
+      <button class="primary" [disabled]="loading()">
+        {{ loading() ? "Accesso in corso..." : "Accedi" }}
+      </button>
+    </form>
+    <p class="auth-switch">
+      Non hai ancora un account? <a routerLink="/registrazione">Registrati</a>
+    </p>
+    <div class="demo">
+      Account demo: <b>academy&#64;azienda.it</b> / Academy123!
+    </div>
+  </section>
+</main>

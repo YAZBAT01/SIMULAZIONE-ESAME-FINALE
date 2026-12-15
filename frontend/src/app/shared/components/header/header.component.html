@@ -1,0 +1,8 @@
+<header>
+  <a class="brand" routerLink="/"><span>◆</span><b>academy</b></a>
+  <span class="header-title">{{ title }}</span>
+  <div class="profile">
+    <span>{{ auth.user()?.name }}</span>
+    <button (click)="logout()">Esci</button>
+  </div>
+</header>

@@ -1,0 +1,300 @@
+<div class="shell">
+  <app-header title="Academy manager" />
+  <main class="content admin">
+    <section class="admin-hero">
+      <span class="eyebrow">AREA RISERVATA</span>
+      <h1>Gestione Academy</h1>
+      <p>Monitora la formazione e accompagna la crescita delle persone.</p>
+    </section>
+
+    <section class="kpis" *ngIf="report()">
+      <div>
+        <span>ASSEGNAZIONI TOTALI</span><b>{{ report()!.total }}</b>
+      </div>
+      <div>
+        <span>COMPLETAMENTI</span><b>{{ report()!.completed }}</b>
+      </div>
+      <div>
+        <span>SCADUTI</span><b>{{ report()!.overdue }}</b>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button
+        [class.active]="tab() === 'assignments'"
+        (click)="tab.set('assignments')"
+      >
+        Assegnazioni
+      </button>
+      <button [class.active]="tab() === 'catalog'" (click)="tab.set('catalog')">
+        Catalogo corsi
+      </button>
+      <button [class.active]="tab() === 'report'" (click)="tab.set('report')">
+        Report e statistiche
+      </button>
+    </nav>
+
+    <section class="panel" *ngIf="tab() === 'assignments'">
+      <div class="panel-head">
+        <div>
+          <h2>Tutte le assegnazioni</h2>
+          <p>Crea, modifica e annulla i percorsi dei dipendenti.</p>
+        </div>
+        <button class="primary" (click)="newAssignment()">
+          + Nuova assegnazione
+        </button>
+      </div>
+      <div class="filters bar">
+        <select [(ngModel)]="assignmentStatus">
+          <option value="">Tutti gli stati</option>
+          <option value="ASSEGNATO">Assegnati</option>
+          <option value="COMPLETATO">Completati</option>
+          <option value="SCADUTO">Scaduti</option>
+          <option value="ANNULLATO">Annullati</option>
+        </select>
+        <select [(ngModel)]="assignmentCategory">
+          <option value="">Tutte le categorie</option>
+          <option *ngFor="let category of categories()" [value]="category">
+            {{ category }}
+          </option>
+        </select>
+        <select [(ngModel)]="assignmentCourse">
+          <option value="">Tutti i corsi</option>
+          <option *ngFor="let course of courses()" [value]="course.id">
+            {{ course.title }}
+          </option>
+        </select>
+        <select [(ngModel)]="assignmentEmployee">
+          <option value="">Tutti i dipendenti</option>
+          <option *ngFor="let employee of employees()" [value]="employee.id">
+            {{ employee.name }}
+          </option>
+        </select>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Dipendente</th>
+            <th>Corso</th>
+            <th>Categoria</th>
+            <th>Assegnato il</th>
+            <th>Scadenza</th>
+            <th>Completato il</th>
+            <th>Stato</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let assignment of filteredAssignments()">
+            <td>
+              <b>{{ assignment.employee.name }}</b
+              ><small>{{ assignment.employee.department }}</small>
+            </td>
+            <td>{{ assignment.course.title }}</td>
+            <td>{{ assignment.course.category }}</td>
+            <td>{{ assignment.assignedAt }}</td>
+            <td>{{ assignment.dueDate }}</td>
+            <td>{{ assignment.completedAt || "—" }}</td>
+            <td>
+              <span class="status">{{ label(assignment.status) }}</span>
+            </td>
+            <td>
+              <button class="link" (click)="editAssignment(assignment)">
+                Modifica
+              </button>
+              <button class="link danger" (click)="cancel(assignment)">
+                Annulla
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" *ngIf="tab() === 'catalog'">
+      <div class="panel-head">
+        <div>
+          <h2>Catalogo corsi</h2>
+          <p>Organizza i contenuti formativi per categoria.</p>
+        </div>
+        <button class="primary" (click)="newCourse()">+ Nuovo corso</button>
+      </div>
+      <div class="cards">
+        <article class="catalog-card" *ngFor="let course of courses()">
+          <span class="tag">{{ course.category }}</span>
+          <span class="status">{{
+            course.active ? "Attivo" : "Non attivo"
+          }}</span>
+          <h3>{{ course.title }}</h3>
+          <p>{{ course.description }}</p>
+          <small
+            >{{ course.durationHours }} ore
+            <b *ngIf="course.mandatory"> · Obbligatorio</b></small
+          >
+          <div>
+            <button class="link" (click)="editCourse(course)">Modifica</button>
+            <button class="link" (click)="toggleCourse(course)">
+              {{ course.active ? "Disattiva" : "Riattiva" }}
+            </button>
+            <button class="link danger" (click)="removeCourse(course)">
+              Elimina
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" *ngIf="tab() === 'report' && report()">
+      <div class="panel-head">
+        <div>
+          <h2>Andamento della formazione</h2>
+          <p>Riepilogo aggregato per mese, categoria e dipendente.</p>
+        </div>
+      </div>
+      <div class="filters bar">
+        <input type="month" [(ngModel)]="reportMonth" (change)="loadReport()" />
+        <select [(ngModel)]="reportCategory" (change)="loadReport()">
+          <option value="">Tutte le categorie</option>
+          <option *ngFor="let category of categories()" [value]="category">
+            {{ category }}
+          </option>
+        </select>
+        <select [(ngModel)]="reportEmployee" (change)="loadReport()">
+          <option value="">Tutti i dipendenti</option>
+          <option *ngFor="let employee of employees()" [value]="employee.id">
+            {{ employee.name }}
+          </option>
+        </select>
+      </div>
+      <div class="report-grid">
+        <div>
+          <h3>Riepilogo per categoria</h3>
+          <div class="progress-row" *ngFor="let item of report()!.byCategory">
+            <span>{{ item.category }}</span>
+            <div class="progress">
+              <i [style.width.%]="item.percentage"></i>
+            </div>
+            <b
+              >{{ item.total }} assegnati · {{ item.completed }} completati ·
+              {{ item.percentage }}%</b
+            >
+          </div>
+        </div>
+        <div>
+          <h3>Completamenti per mese</h3>
+          <div class="month-row" *ngFor="let item of report()!.byMonth">
+            <span>{{ item.month }}</span>
+            <b>{{ item.completed }} completati</b>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="modal" *ngIf="showAssignment()">
+      <form class="modal-card" (ngSubmit)="saveAssignment()">
+        <h2>
+          {{
+            editingAssignment ? "Modifica assegnazione" : "Nuova assegnazione"
+          }}
+        </h2>
+        <label
+          >Dipendente
+          <select
+            [(ngModel)]="assignmentForm.employeeId"
+            name="employee"
+            required
+          >
+            <option
+              *ngFor="let employee of employees()"
+              [ngValue]="employee.id"
+            >
+              {{ employee.name }}
+            </option>
+          </select>
+        </label>
+        <label
+          >Corso
+          <select [(ngModel)]="assignmentForm.courseId" name="course" required>
+            <option
+              *ngFor="let course of assignableCourses()"
+              [ngValue]="course.id"
+            >
+              {{ course.title }}
+            </option>
+          </select>
+        </label>
+        <label
+          >Scadenza
+          <input
+            [(ngModel)]="assignmentForm.dueDate"
+            name="dueDate"
+            type="date"
+            required
+          />
+        </label>
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="secondary"
+            (click)="showAssignment.set(false)"
+          >
+            Annulla
+          </button>
+          <button class="primary">Salva</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal" *ngIf="showCourse()">
+      <form class="modal-card" (ngSubmit)="saveCourse()">
+        <h2>{{ editingCourse ? "Modifica corso" : "Nuovo corso" }}</h2>
+        <label
+          >Titolo<input [(ngModel)]="courseForm.title" name="title" required
+        /></label>
+        <label
+          >Categoria<input
+            [(ngModel)]="courseForm.category"
+            name="category"
+            required
+        /></label>
+        <label
+          >Durata (ore)<input
+            [(ngModel)]="courseForm.durationHours"
+            name="hours"
+            type="number"
+            min="0.01"
+            required
+        /></label>
+        <label class="checkbox"
+          ><input
+            [(ngModel)]="courseForm.mandatory"
+            name="mandatory"
+            type="checkbox"
+          />
+          Corso obbligatorio</label
+        >
+        <label
+          >Descrizione<textarea
+            [(ngModel)]="courseForm.description"
+            name="description"
+            required
+          ></textarea>
+        </label>
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="secondary"
+            (click)="showCourse.set(false)"
+          >
+            Annulla
+          </button>
+          <button class="primary">Salva</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="app-notice" *ngIf="notice()">
+      {{ notice() }}<button (click)="notice.set('')">×</button>
+    </div>
+  </main>
+</div>

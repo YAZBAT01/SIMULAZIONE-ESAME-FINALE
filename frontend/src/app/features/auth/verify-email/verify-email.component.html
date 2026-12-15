@@ -1,0 +1,22 @@
+<main class="login-page">
+  <section class="login-card">
+    <div class="brand">
+      <span>◆</span>
+      <div><b>academy</b><small>FORMAZIONE AZIENDALE</small></div>
+    </div>
+    <h1>Conferma email</h1>
+    <p *ngIf="state() === 'loading'">Stiamo verificando il tuo link...</p>
+    <ng-container *ngIf="state() === 'ok'">
+      <div class="success">{{ message() }}</div>
+      <a class="primary btn-link" routerLink="/login">Vai al login</a>
+    </ng-container>
+    <ng-container *ngIf="state() === 'error'">
+      <div class="error">{{ message() }}</div>
+      <p class="auth-switch">
+        Per ricevere un nuovo link, prova ad accedere con le tue credenziali: ti
+        verrà proposto di reinviarlo.
+      </p>
+      <a class="primary btn-link" routerLink="/login">Vai al login</a>
+    </ng-container>
+  </section>
+</main>

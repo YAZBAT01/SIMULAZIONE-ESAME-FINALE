@@ -1,0 +1,110 @@
+<div class="shell">
+  <app-header title="I miei percorsi" />
+  <main class="content">
+    <section class="hero">
+      <div>
+        <span class="eyebrow"
+          >BENTORNATO, {{ user()?.name?.toUpperCase() }}</span
+        >
+        <h1>La tua formazione,<br />un passo alla volta.</h1>
+        <p>
+          Consulta le attività assegnate e tieni sotto controllo le scadenze.
+        </p>
+      </div>
+      <div class="hero-stat">
+        <b>{{ completed() }}</b
+        ><span>corsi completati</span>
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div>
+        <span>ASSEGNATI</span><b>{{ assigned() }}</b>
+      </div>
+      <div>
+        <span>SCADUTI</span><b>{{ overdue() }}</b>
+      </div>
+      <div>
+        <span>COMPLETATI</span><b>{{ completed() }}</b>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>I corsi assegnati</h2>
+          <p>Visualizza corsi assegnati, completati, scaduti o annullati.</p>
+        </div>
+        <div class="filters">
+          <select [(ngModel)]="statusFilter">
+            <option value="">Tutti gli stati</option>
+            <option value="ASSEGNATO">Assegnati</option>
+            <option value="COMPLETATO">Completati</option>
+            <option value="SCADUTO">Scaduti</option>
+            <option value="ANNULLATO">Annullati</option>
+          </select>
+          <select [(ngModel)]="categoryFilter">
+            <option value="">Tutte le categorie</option>
+            <option *ngFor="let category of categories()" [value]="category">
+              {{ category }}
+            </option>
+          </select>
+          <input
+            [(ngModel)]="deadlineFilter"
+            type="date"
+            title="Scadenza entro"
+          />
+        </div>
+      </div>
+
+      <div class="course-list">
+        <article class="course-row" *ngFor="let assignment of filtered()">
+          <div class="course-icon">
+            {{ assignment.course.category.charAt(0) }}
+          </div>
+          <div class="course-info">
+            <div class="course-title">
+              {{ assignment.course.title }}
+              <span class="tag">{{ assignment.course.category }}</span>
+              <span class="tag" *ngIf="assignment.course.mandatory"
+                >Obbligatorio</span
+              >
+            </div>
+            <p>{{ assignment.course.description }}</p>
+            <small>
+              {{ assignment.course.durationHours }} ore · Assegnato:
+              <b>{{ assignment.assignedAt | date: "dd/MM/yyyy" }}</b> ·
+              Scadenza: <b>{{ assignment.dueDate | date: "dd/MM/yyyy" }}</b>
+              <span *ngIf="assignment.completedAt">
+                · Completato:
+                <b>{{ assignment.completedAt | date: "dd/MM/yyyy" }}</b></span
+              >
+            </small>
+          </div>
+          <span
+            class="status"
+            [class.done]="assignment.status === 'COMPLETATO'"
+            [class.overdue]="assignment.status === 'SCADUTO'"
+          >
+            {{ label(assignment.status) }}
+          </span>
+          <button
+            class="complete"
+            *ngIf="assignment.status === 'ASSEGNATO'"
+            (click)="complete(assignment)"
+          >
+            Segna completato
+          </button>
+          <button class="detail" (click)="detail(assignment)">Dettaglio</button>
+        </article>
+        <p class="empty" *ngIf="!filtered().length">
+          Nessun corso corrisponde ai filtri selezionati.
+        </p>
+      </div>
+    </section>
+
+    <div class="app-notice" *ngIf="notice()">
+      {{ notice() }}<button (click)="notice.set('')">×</button>
+    </div>
+  </main>
+</div>
